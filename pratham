@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spice Bazaar - Authentic Indian Spices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'saffron': '#FF9933',
+                        'deep-orange': '#FF6600',
+                        'turmeric': '#E4B429',
+                        'cardamom': '#8FBC8F',
+                        'cinnamon': '#D2691E',
+                        'chili': '#DC143C'
+                    },
+                    fontFamily: {
+                        'hindi': ['Devanagari', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scale-hover:hover {
+            transform: scale(1.08);
+            transition: all 0.3s ease;
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s ease;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 153, 51, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 153, 51, 0.8); }
+        }
+        
+        .spice-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #FF9933;
+            border-radius: 50%;
+            animation: float 3s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .filter-active {
+            background: linear-gradient(135deg, #FF9933, #FF6600);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .quantity-selector {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+        
+        .quantity-selector:hover {
+            border-color: #FF9933;
+            box-shadow: 0 0 10px rgba(255, 153, 51, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-orange-50 to-yellow-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-saffron to-deep-orange text-white sticky top-0 z-50 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-4">
+                    <div class="text-4xl">🏪</div>
+                    <div>
+                        <h1 class="text-3xl font-bold cursor-pointer" onclick="showPage('home')">
+                            Spice Bazaar
+                        </h1>
+                        <p class="text-sm opacity-90">मसाला बाज़ार</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" onclick="showPage('home')" class="hover:text-yellow-200 transition-colors font-medium">Home</a>
+                    <a href="#" onclick="showPage('catalog')" class="hover:text-yellow-200 transition-colors font-medium">Shop</a>
+                    <a href="#" onclick="showPage('recipes')" class="hover:text-yellow-200 transition-colors font-medium">Recipes</a>
+                    <a href="#" onclick="showPage('about')" class="hover:text-yellow-200 transition-colors font-medium">About</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative hidden md:block">
+                        <input type="text" id="search-input" placeholder="Search spices..." 
+                               class="bg-white text-gray-800 px-4 py-2 rounded-full w-64 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                               onkeyup="searchProducts()">
+                        <span class="absolute right-3 top-2.5 text-gray-500">🔍</span>
+                    </div>
+                    <button onclick="showPage('cart')" class="relative hover:text-yellow-200 transition-colors pulse-glow rounded-full px-4 py-2">
+                        <span class="text-2xl">🛒</span>
+                        <span class="ml-2 font-semibold">Cart (<span id="cart-count">0</span>)</span>
+                        <span id="cart-badge" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center hidden"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Homepage -->
+        <div id="home-page" class="page">
+            <!-- Hero Section -->
+            <section class="relative bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 text-white py-24 overflow-hidden">
+                <div class="absolute inset-0">
+                    <div class="spice-particle" style="left: 10%; animation-delay: 0s;"></div>
+                    <div class="spice-particle" style="left: 20%; animation-delay: 0.5s;"></div>
+                    <div class="spice-particle" style="left: 30%; animation-delay: 1s;"></div>
+                    <div class="spice-particle" style="left: 70%; animation-delay: 1.5s;"></div>
+                    <div class="spice-particle" style="left: 80%; animation-delay: 2s;"></div>
+                    <div class="spice-particle" style="left: 90%; animation-delay: 2.5s;"></div>
+                </div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                    <h2 class="text-6xl font-bold mb-6 fade-in">Authentic Indian Spices</h2>
+                    <p class="text-2xl mb-4 fade-in">असली भारतीय मसाले</p>
+                    <p class="text-xl mb-8 max-w-3xl mx-auto fade-in">
+                        From the spice gardens of Kerala to the saffron fields of Kashmir, discover India's finest spices delivered fresh to your doorstep.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <button onclick="showPage('catalog')" class="bg-white text-orange-600 px-10 py-4 rounded-full text-lg font-bold hover:bg-yellow-50 transition-all scale-hover shadow-lg">
+                            Shop Now - अभी खरीदें
+                        </button>
+                        <button onclick="showPage('recipes')" class="border-2 border-white text-white px-10 py-4 rounded-full text-lg font-bold hover:bg-white hover:text-orange-600 transition-all scale-hover">
+                            View Recipes
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Categories -->
+            <section class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h3 class="text-4xl font-bold text-center mb-16 text-gray-800">Shop by Category</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div class="text-center scale-hover cursor-pointer" onclick="filterByCategory('whole-spices')">
+                            <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center text-6xl shadow-xl">
+                                🌶️
+                            </div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Whole Spices</h4>
+                            <p class="text-gray-600">साबुत मसाले</p>
+                        </div>
+                        <div class="text-center scale-hover cursor-pointer" onclick="filterByCategory('ground-spices')">
+                            <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-6xl shadow-xl">
+                                🥄
+                            </div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Ground Spices</h4>
+                            <p class="text-gray-600">पिसे हुए मसाले</p>
+                        </div>
+                        <div class="text-center scale-hover cursor-pointer" onclick="filterByCategory('spice-blends')">
+                            <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-6xl shadow-xl">
+                                🍛
+                            </div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Spice Blends</h4>
+                            <p class="text-gray-600">मसाला मिश्रण</p>
+                        </div>
+                        <div class="text-center scale-hover cursor-pointer" onclick="filterByCategory('premium')">
+                            <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center text-6xl shadow-xl">
+                                👑
+                            </div>
+                            <h4 class="text-xl font-semibold text-gray-800 mb-2">Premium</h4>
+                            <p class="text-gray-600">प्रीमियम</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Products -->
+            <section class="py-20 bg-gradient-to-br from-orange-50 to-yellow-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h3 class="text-4xl font-bold text-center mb-16 text-gray-800">Best Sellers</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="featured-products">
+                        <!-- Featured products will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Product Catalog -->
+        <div id="catalog-page" class="page hidden">
+            <section class="py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col lg:flex-row gap-8">
+                        <!-- Filters Sidebar -->
+                        <div class="lg:w-1/4">
+                            <div class="bg-white rounded-xl shadow-lg p-6 sticky top-24">
+                                <h3 class="text-xl font-bold mb-6 text-gray-800">Filters</h3>
+                                
+                                <!-- Category Filter -->
+                                <div class="mb-6">
+                                    <h4 class="font-semibold mb-3 text-gray-700">Category</h4>
+                                    <div class="space-y-2">
+                                        <button onclick="filterByCategory('all')" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">All Spices</button>
+                                        <button onclick="filterByCategory('whole-spices')" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">Whole Spices</button>
+                                        <button onclick="filterByCategory('ground-spices')" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">Ground Spices</button>
+                                        <button onclick="filterByCategory('spice-blends')" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">Spice Blends</button>
+                                        <button onclick="filterByCategory('premium')" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">Premium</button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Price Filter -->
+                                <div class="mb-6">
+                                    <h4 class="font-semibold mb-3 text-gray-700">Price Range</h4>
+                                    <div class="space-y-2">
+                                        <button onclick="filterByPrice(0, 100)" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">Under ₹100</button>
+                                        <button onclick="filterByPrice(100, 300)" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">₹100 - ₹300</button>
+                                        <button onclick="filterByPrice(300, 500)" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">₹300 - ₹500</button>
+                                        <button onclick="filterByPrice(500, 1000)" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">₹500 - ₹1000</button>
+                                        <button onclick="filterByPrice(1000, 10000)" class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-orange-100 transition-colors">Above ₹1000</button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Sort Options -->
+                                <div>
+                                    <h4 class="font-semibold mb-3 text-gray-700">Sort By</h4>
+                                    <select id="sort-select" onchange="sortProducts()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                        <option value="name">Name A-Z</option>
+                                        <option value="price-low">Price: Low to High</option>
+                                        <option value="price-high">Price: High to Low</option>
+                                        <option value="popular">Most Popular</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Products Grid -->
+                        <div class="lg:w-3/4">
+                            <div class="flex justify-between items-center mb-8">
+                                <h2 class="text-3xl font-bold text-gray-800">Our Spice Collection</h2>
+                                <p class="text-gray-600"><span id="product-count">0</span> products found</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="product-grid">
+                                <!-- Products will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Product Detail Page -->
+        <div id="product-page" class="page hidden">
+            <section class="py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                        <div>
+                            <div id="product-image" class="h-96 bg-gradient-to-br from-red-400 to-red-600 rounded-xl flex items-center justify-center mb-6 shadow-2xl">
+                                <span class="text-8xl">🌶️</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2">
+                                <div class="h-20 bg-gradient-to-br from-red-300 to-red-500 rounded-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+                                    <span class="text-2xl">🌶️</span>
+                                </div>
+                                <div class="h-20 bg-gradient-to-br from-red-400 to-red-600 rounded-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+                                    <span class="text-2xl">🌶️</span>
+                                </div>
+                                <div class="h-20 bg-gradient-to-br from-red-500 to-red-700 rounded-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+                                    <span class="text-2xl">🌶️</span>
+                                </div>
+                                <div class="h-20 bg-gradient-to-br from-red-600 to-red-800 rounded-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+                                    <span class="text-2xl">🌶️</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 id="product-title" class="text-4xl font-bold text-gray-800 mb-2">Red Chili Powder</h2>
+                            <p id="product-hindi-name" class="text-xl text-gray-600 mb-4">लाल मिर्च पाउडर</p>
+                            <div class="flex items-center mb-6">
+                                <div class="flex text-yellow-400 text-xl mr-2">
+                                    ⭐⭐⭐⭐⭐
+                                </div>
+                                <span class="text-gray-600">(4.8/5 - 234 reviews)</span>
+                            </div>
+                            <div class="mb-6">
+                                <span id="product-price" class="text-4xl font-bold text-orange-600">₹120</span>
+                                <span id="product-original-price" class="text-xl text-gray-500 line-through ml-2">₹150</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm ml-2">20% OFF</span>
+                            </div>
+                            
+                            <!-- Quantity and Weight Selection -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Select Weight & Quantity</h3>
+                                <div class="grid grid-cols-3 gap-3 mb-4">
+                                    <button onclick="selectWeight('100g', 120)" class="weight-btn quantity-selector px-4 py-3 rounded-lg text-center font-medium hover:scale-105 transition-all">
+                                        <div class="text-lg font-bold">100g</div>
+                                        <div class="text-sm text-gray-600">₹120</div>
+                                    </button>
+                                    <button onclick="selectWeight('250g', 280)" class="weight-btn quantity-selector px-4 py-3 rounded-lg text-center font-medium hover:scale-105 transition-all">
+                                        <div class="text-lg font-bold">250g</div>
+                                        <div class="text-sm text-gray-600">₹280</div>
+                                    </button>
+       
